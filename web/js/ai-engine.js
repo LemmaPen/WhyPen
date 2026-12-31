@@ -84,7 +84,7 @@ async function callModelText({ settings, bridgeInfo, effort = 'medium', systemPr
         'Content-Type': 'application/json',
         Authorization: `Bearer ${settings.creditsToken}`,
       },
-      body: JSON.stringify({ effort, systemPrompt, userPrompt }),
+      body: JSON.stringify({ effort, systemPrompt, userPrompt, app: 'whypen' }),
     });
     const data = await res.json().catch(() => ({}));
     if (res.status === 402 || data?.code === 'insufficient_credits') {

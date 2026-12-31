@@ -2237,7 +2237,7 @@ async function startCreditPackCheckout(packId) {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${state.settings.creditsToken}`,
       },
-      body: JSON.stringify({ packId, returnUrl }),
+      body: JSON.stringify({ packId, returnUrl, app: 'whypen' }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data?.checkoutUrl) {
@@ -3376,7 +3376,7 @@ function wireStaticEvents() {
       const res = await fetch(`${gw}/api/auth/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, code, kind: 'web', deviceName: 'WhyPen' }),
+        body: JSON.stringify({ email, code, kind: 'web', deviceName: 'WhyPen', app: 'whypen' }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.token) throw new Error(data?.error || `HTTP ${res.status}`);
