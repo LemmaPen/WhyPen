@@ -136,7 +136,7 @@ function buildExportHtmlString(hb, lang = getCurrentLang(), opts = {}) {
   <style>
     :root { --bg:#faf8f4; --surface:#fff; --ink:#1c1917; --soft:#57534e; --muted:#8a837a; --border:#e7e1d6; --accent:#b45309; --accent-bg:#fffbeb; --accent-bd:#f3d48c; }
     * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--ink); font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif; line-height:1.8; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:"Inter",system-ui,-apple-system,sans-serif; line-height:1.8; }
     .wrap { max-width:1080px; margin:0 auto; padding:36px 24px 80px; display:grid; grid-template-columns:250px minmax(0,1fr); gap:44px; align-items:start; }
     aside { position:sticky; top:24px; max-height:calc(100vh - 48px); overflow-y:auto; }
     .toc-title { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; font-weight:600; }
@@ -152,7 +152,7 @@ function buildExportHtmlString(hb, lang = getCurrentLang(), opts = {}) {
     header { padding-bottom:20px; border-bottom:1px solid var(--border); margin-bottom:24px; }
     .kicker { font-size:11px; letter-spacing:.1em; color:var(--accent); font-weight:600; }
     .head-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-    h1 { margin:8px 0 8px; font-family:"Noto Serif SC",Georgia,serif; font-size:30px; line-height:1.25; }
+    h1 { margin:8px 0 8px; font-family:Georgia,Cambria,serif; font-size:30px; line-height:1.25; }
     .mode-seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; background:var(--surface); padding:2px; gap:2px; }
     .mode-seg button { border:none; background:transparent; color:var(--soft); padding:4px 10px; border-radius:6px; font-size:12px; cursor:pointer; }
     .mode-seg button.active { background:#1c1917; color:#faf8f4; font-weight:600; }
@@ -160,7 +160,7 @@ function buildExportHtmlString(hb, lang = getCurrentLang(), opts = {}) {
     .filters { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
     .f-btn { border:1px solid var(--border); background:var(--surface); color:var(--soft); padding:4px 11px; border-radius:99px; font-size:12.5px; cursor:pointer; }
     .f-btn.active { border-color:var(--accent); background:var(--accent-bg); color:var(--accent); font-weight:600; }
-    .chapter-h { margin:28px 0 4px; padding-bottom:6px; border-bottom:2px solid #d5ccbc; font-family:"Noto Serif SC",Georgia,serif; font-size:18px; font-weight:700; color:var(--accent); }
+    .chapter-h { margin:28px 0 4px; padding-bottom:6px; border-bottom:2px solid #d5ccbc; font-family:Georgia,Cambria,serif; font-size:18px; font-weight:700; color:var(--accent); }
     .chapter-h.depth-1 { border-bottom:1px dashed #e7e1d6; font-size:15px; color:var(--ink); margin-top:18px; }
     .chapter-h.depth-2 { border:none; font-size:13.5px; color:var(--soft); margin-top:12px; }
     body.paged-mode .chapter-h { display:none; }
@@ -170,7 +170,7 @@ function buildExportHtmlString(hb, lang = getCurrentLang(), opts = {}) {
     .unit-meta { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
     .badge { font-size:11.5px; font-weight:600; color:var(--accent); background:var(--accent-bg); border:1px solid var(--accent-bd); padding:2px 9px; border-radius:99px; }
     .date { font-size:12px; color:var(--muted); }
-    h3 { margin:0 0 12px; font-family:"Noto Serif SC",Georgia,serif; font-size:22px; line-height:1.35; }
+    h3 { margin:0 0 12px; font-family:Georgia,Cambria,serif; font-size:22px; line-height:1.35; }
     .origin-box { background:#f4f0e8; border-radius:8px; padding:10px 14px; margin-bottom:14px; font-size:13.5px; color:var(--soft); }
     .origin-box summary { cursor:pointer; font-weight:500; }
     .origin-box ul { margin:6px 0 0; padding-left:18px; }
@@ -323,21 +323,21 @@ export function renderThinkingCardToCanvas(canvas, { handbookTitle, unit, lang =
   const contentW = W - padX * 2;
   const ctx = canvas.getContext('2d');
 
-  ctx.font = '700 38px "Noto Serif SC", "Songti SC", Georgia, serif';
+  ctx.font = '700 38px Georgia, Cambria, serif';
   const titleLines = wrapCanvasText(ctx, unit.title || '', contentW);
 
   const originText = (unit.origins && unit.origins[0]) ? `${t('cardQuestionPrefix', {}, lang)}${unit.origins[0]}` : '';
-  ctx.font = '500 23px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.font = '500 23px "Inter", system-ui, sans-serif';
   const originLines = originText ? wrapCanvasText(ctx, originText, contentW - 36) : [];
 
   const cleanBody = String(unit.body || '').replace(/\*\*/g, '').trim();
   const maxBodyChars = lang === 'en' || lang === 'es' || lang === 'fr' ? 320 : 210;
   const bodySnippet = cleanBody.length > maxBodyChars ? cleanBody.slice(0, maxBodyChars - 2) + '…' : cleanBody;
-  ctx.font = '400 24px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.font = '400 24px "Inter", system-ui, sans-serif';
   const bodyLines = wrapCanvasText(ctx, bodySnippet, contentW);
 
   const thoughtText = (unit.thought || '').trim();
-  ctx.font = '500 25px "Noto Serif SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.font = '500 25px Georgia, Cambria, serif';
   const thoughtLines = thoughtText ? wrapCanvasText(ctx, thoughtText, contentW - 52) : [];
 
   let H = 140;
@@ -364,19 +364,19 @@ export function renderThinkingCardToCanvas(canvas, { handbookTitle, unit, lang =
   let y = 84;
 
   ctx.fillStyle = '#b45309';
-  ctx.font = '600 19px "Inter", "PingFang SC", sans-serif';
+  ctx.font = '600 19px "Inter", system-ui, sans-serif';
   ctx.fillText(`${t('cardHeaderPrefix', {}, lang)}${handbookTitle || 'Handbook'}`, padX, y);
 
   if (unit.domain) {
     ctx.fillStyle = '#8a837a';
-    ctx.font = '500 19px "Inter", "PingFang SC", sans-serif';
+    ctx.font = '500 19px "Inter", system-ui, sans-serif';
     const domW = ctx.measureText(unit.domain).width;
     ctx.fillText(unit.domain, W - padX - domW, y);
   }
   y += 50;
 
   ctx.fillStyle = '#1c1917';
-  ctx.font = '700 38px "Noto Serif SC", "Songti SC", Georgia, serif';
+  ctx.font = '700 38px Georgia, Cambria, serif';
   for (const ln of titleLines) {
     ctx.fillText(ln, padX, y);
     y += 52;
@@ -388,7 +388,7 @@ export function renderThinkingCardToCanvas(canvas, { handbookTitle, unit, lang =
     ctx.fillStyle = '#f3efe8';
     ctx.fillRect(padX, y, contentW, boxH);
     ctx.fillStyle = '#57534e';
-    ctx.font = '500 23px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '500 23px "Inter", system-ui, sans-serif';
     let oy = y + 35;
     for (const ln of originLines) {
       ctx.fillText(ln, padX + 18, oy);
@@ -398,7 +398,7 @@ export function renderThinkingCardToCanvas(canvas, { handbookTitle, unit, lang =
   }
 
   ctx.fillStyle = '#292524';
-  ctx.font = '400 24px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.font = '400 24px "Inter", system-ui, sans-serif';
   for (const ln of bodyLines) {
     if (ln) ctx.fillText(ln, padX, y);
     y += 38;
@@ -416,11 +416,11 @@ export function renderThinkingCardToCanvas(canvas, { handbookTitle, unit, lang =
     ctx.fillRect(padX, y, 8, tBoxH);
 
     ctx.fillStyle = '#b45309';
-    ctx.font = '700 20px "Inter", "PingFang SC", sans-serif';
+    ctx.font = '700 20px "Inter", system-ui, sans-serif';
     ctx.fillText(t('thoughtLabel', {}, lang), padX + 28, y + 36);
 
     ctx.fillStyle = '#1c1917';
-    ctx.font = '500 25px "Noto Serif SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '500 25px Georgia, Cambria, serif';
     let ty = y + 74;
     for (const ln of thoughtLines) {
       ctx.fillText(ln, padX + 28, ty);
@@ -437,10 +437,10 @@ export function renderThinkingCardToCanvas(canvas, { handbookTitle, unit, lang =
   ctx.stroke();
 
   ctx.fillStyle = '#1c1917';
-  ctx.font = '700 21px "Noto Serif SC", Georgia, serif';
+  ctx.font = '700 21px Georgia, Cambria, serif';
   ctx.fillText('WhyPen', padX, fy);
   ctx.fillStyle = '#8a837a';
-  ctx.font = '400 18px "Inter", "PingFang SC", sans-serif';
+  ctx.font = '400 18px "Inter", system-ui, sans-serif';
   ctx.fillText(t('cardFooterTagline', {}, lang), padX + 86, fy);
 
   const rightText = 'Open-Source by LemmaPen';
