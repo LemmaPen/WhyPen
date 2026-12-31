@@ -2356,10 +2356,14 @@ function renderBridgeSettingsState() {
     const probe = getBridgeLastProbeStatus();
     bBox.innerHTML = probe?.blockedByLna ? t('bridgeLnaBlockedMsg') : t('bridgeOfflineMsg');
     if (guideBox) {
+      const ua = navigator.userAgent || '';
+      const isMacOs = /Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad/i.test(ua);
+      const isWinOs = /Windows/i.test(ua);
+      const step1Key = isMacOs ? 'bridgeGuideStep1Mac' : isWinOs ? 'bridgeGuideStep1Win' : 'bridgeGuideStep1';
       guideBox.style.display = '';
       guideBox.innerHTML = `
         <ol class="bridge-guide-steps">
-          <li>${t('bridgeGuideStep1')}</li>
+          <li>${t(step1Key)}</li>
           <li>${t('bridgeGuideStep2')}</li>
         </ol>
         <div class="bridge-guide-actions">
