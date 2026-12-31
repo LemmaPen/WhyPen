@@ -607,12 +607,11 @@ function renderSidebar() {
 
   const dot = $('engineStatusDot');
   const lbl = $('engineStatusLabel');
-  const prov = state.settings.provider || 'demo';
+  const prov = state.settings.provider || 'credits';
   if (dot && lbl) {
-    const isLive = prov !== 'demo';
+    const isLive = isActiveEngineConfigured();
     dot.classList.toggle('live', isLive);
-    if (prov === 'demo') lbl.textContent = t('demoModePill');
-    else if (prov === 'credits') {
+    if (prov === 'credits') {
       if (!state.settings.creditsToken) {
         lbl.textContent = t('creditsPillOffline');
       } else {
@@ -1193,9 +1192,30 @@ function buildInlineDrawerEl(key, { question, principle, suggestedFollowUps = []
   return drawer;
 }
 
+function isActiveEngineConfigured() {
+  const s = state.settings;
+  const prov = s.provider || 'credits';
+  if (prov === 'credits') return Boolean(s.creditsToken);
+  if (prov === 'openrouter') return Boolean(s.openrouterApiKey);
+  if (prov === 'openai') return Boolean(s.openaiApiKey);
+  if (prov === 'gemini') return Boolean(s.geminiApiKey);
+  if (prov === 'bridge') return Boolean(state.bridgeInfo?.available && (state.bridgeInfo.clis || []).length > 0);
+  if (prov === 'ollama') return true;
+  return false;
+}
+
 async function runExplore(rawQuestion) {
   const q = String(rawQuestion || '').trim();
   if (!q || state.exploring) return;
+
+  if (!isActiveEngineConfigured()) {
+    showToast(t('toastConnectEngineFirst'), 3600);
+    openSettingsModal('ai');
+    if ((state.settings.provider || 'credits') === 'credits') {
+      setTimeout(() => $('creditsEmailInput')?.focus(), 120);
+    }
+    return;
+  }
 
   state.view = 'explore';
   state.exploring = true;
@@ -2656,7 +2676,7 @@ function renderUsageSettingsTab() {
   const card = $('usageQuotaCard');
   const grid = $('usageStatsGrid');
   const s = state.settings;
-  const prov = s.provider || 'demo';
+  const prov = s.provider || 'credits';
 
   if (card) {
     let title = '';
@@ -2739,11 +2759,11 @@ function renderUsageSettingsTab() {
       barPct = 100;
       note = t('usageOwnKeyNote');
     } else {
-      title = t('provDemoTitle');
-      pill = t('usageDemoQuota');
+      title = t('provCreditsTitle');
+      pill = t('creditsPillOffline');
       pillCls = 'usage-quota-pill amber';
-      barPct = 100;
-      note = t('usageDemoNote');
+      barPct = 0;
+      note = t('usageCreditsSignedOut');
     }
 
     card.innerHTML = `
@@ -2810,16 +2830,17 @@ function renderAppearanceSettingsTab() {
 
 function openSettingsModal(initialTab = 'ai') {
   const s = state.settings;
+  const activeProv = s.provider && s.provider !== 'demo' ? s.provider : 'credits';
   document.querySelectorAll('input[name="aiProvider"]').forEach((r) => {
-    r.checked = r.value === (s.provider || 'demo');
+    r.checked = r.value === activeProv;
   });
   const advDetails = $('advancedEnginesDetails');
   if (advDetails) {
     advDetails.open = Boolean(
-      state.bridgeInfo?.available || s.provider === 'bridge' || s.provider === 'ollama'
+      state.bridgeInfo?.available || activeProv === 'bridge' || activeProv === 'ollama'
     );
   }
-  syncProviderPanels(s.provider || 'demo');
+  syncProviderPanels(activeProv);
   renderCreditsSettingsState();
   renderOpenrouterSettingsState();
   renderBridgeSettingsState();
@@ -2833,13 +2854,13 @@ function openSettingsModal(initialTab = 'ai') {
   if ($('creditsRememberCheck')) {
     $('creditsRememberCheck').checked = s.creditsRemember !== false;
   }
-  if ((s.provider || 'demo') === 'ollama') {
+  if (activeProv === 'ollama') {
     detectOllamaModels(s.ollamaBaseUrl);
   }
-  if ((s.provider || 'demo') === 'credits' && s.creditsToken && !state.creditsFreePool) {
+  if (activeProv === 'credits' && s.creditsToken && !state.creditsFreePool) {
     refreshCreditsBalance(true);
   }
-  if ((s.provider || 'demo') === 'openrouter' && s.openrouterApiKey && !_openrouterQuotaCache) {
+  if (activeProv === 'openrouter' && s.openrouterApiKey && !_openrouterQuotaCache) {
     fetchOpenrouterQuota(s.openrouterApiKey).then((q) => {
       if (q) {
         _openrouterQuotaCache = q;
@@ -3544,7 +3565,7 @@ function wireStaticEvents() {
   $('btnStudioExportPdf')?.addEventListener('click', () => runStudioExport('pdf'));
 
   $('btnSaveSettings')?.addEventListener('click', () => {
-    const chosen = document.querySelector('input[name="aiProvider"]:checked')?.value || 'demo';
+    const chosen = document.querySelector('input[name="aiProvider"]:checked')?.value || 'credits';
     state.settings = saveSettings({
       ...state.settings,
       provider: chosen,
@@ -3683,7 +3704,11 @@ async function boot() {
       const names = (state.bridgeInfo.clis || []).map((c) => c.label).join(' / ');
       if (names) hint.textContent = names;
     }
-    if (state.settings.provider === 'demo' && (state.bridgeInfo.clis || []).length > 0) {
+    if (
+      state.settings.provider === 'credits' &&
+      !state.settings.creditsToken &&
+      (state.bridgeInfo.clis || []).length > 0
+    ) {
       state.settings = saveSettings({ ...state.settings, provider: 'bridge' });
     }
   }

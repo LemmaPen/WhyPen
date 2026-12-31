@@ -17,7 +17,7 @@ const STORAGE_KEYS = {
 };
 
 export const DEFAULT_SETTINGS = {
-  provider: 'demo', // demo | credits | bridge | openrouter | openai | gemini | ollama
+  provider: 'credits', // credits | openrouter | openai | gemini | bridge | ollama
   effort: 'auto', // auto | low | medium | high
   creditsGatewayUrl: 'https://collab.lemmapen.com',
   creditsToken: '',
@@ -148,6 +148,9 @@ const SESSION_CREDITS_TOKEN_KEY = 'whypen_session_credits_token_v1';
 export function loadSettings() {
   const saved = safeJsonParse(localStorage.getItem(STORAGE_KEYS.settings), {});
   const merged = { ...DEFAULT_SETTINGS, ...(saved && typeof saved === 'object' ? saved : {}) };
+  if (!merged.provider || merged.provider === 'demo') {
+    merged.provider = 'credits';
+  }
   // Auto-migrate placeholder gateway URL to live shared LemmaPen gateway
   if (!merged.creditsGatewayUrl || merged.creditsGatewayUrl.includes('credits.whypen.lemmapen.com')) {
     merged.creditsGatewayUrl = 'https://collab.lemmapen.com';

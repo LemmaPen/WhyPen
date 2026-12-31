@@ -2,7 +2,7 @@
 
 **Turn everyday questions into structured, local-first Markdown handbooks of first principles.**
 
-> **[Try the Live Web App → `whypen.lemmapen.com`](https://whypen.lemmapen.com)** *(Free · Zero install · Interactive demos built in)*
+> **[Try the Live Web App → `whypen.lemmapen.com`](https://whypen.lemmapen.com)** *(Free daily pool · Zero install · Local-first)*
 
 An open-source, local-first AI thinking companion built on the human-agency philosophy of **[LemmaPen](https://lemmapen.com)**.
 
@@ -28,7 +28,7 @@ Most AI tools fall into one of two traps:
 
 ### Option 1: Live Web App (Zero Install, Runs in Your Browser)
 Open **[https://whypen.lemmapen.com](https://whypen.lemmapen.com)** directly — no download or command line required.
-- Includes built-in interactive demos (try the full workflow with no sign-up or API key).
+- Includes a daily free trial pool after quick email sign-in, plus OpenRouter OAuth (`$0` free models), BYO API keys, Local Ollama, and Native Local CLI Helper.
 - **Zero-config Cloud Credits (optional)**: sign in with email to try the daily free Cloudflare Workers AI pool, or top up one-time credit packs that never expire (shared with LemmaPen).
 - **Bring Your Own AI**: supports 2-click **OpenRouter OAuth PKCE** (`$0` free-tier models available), **OpenAI-compatible APIs**, **Google Gemini API**, or offline **Local Ollama** with automatic model detection.
 - Supports direct local folder `.md` sync in Chromium browsers (Chrome / Edge).

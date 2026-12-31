@@ -37,7 +37,7 @@ jobs:
           path: dist/WhyPen-Helper-win-x64.exe
 
   build-macos:
-    runs-on: macos-latest
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

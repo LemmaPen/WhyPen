@@ -199,10 +199,70 @@ async function main() {
       }
     });
 
-    // Block external network calls inside browser (only allow localhost) so tests stay fast & deterministic
+    // Block external network calls inside browser (only allow localhost + deterministic mocked AI Credits API)
     await page.route('**/*', (route) => {
       const u = route.request().url();
-      if (u.startsWith(`http://127.0.0.1:${port}`) || u.startsWith('data:') || u.startsWith('blob:')) {
+      if (u.startsWith('https://collab.lemmapen.com/api/ai/complete')) {
+        let body = {};
+        try { body = route.request().postDataJSON() || {}; } catch {}
+        const sys = String(body.systemPrompt || '');
+        let text = '';
+        if (sys.includes('handbook structure architect')) {
+          const idMatches = [...String(body.userPrompt || '').matchAll(/- id: "([^"]+)"/g)].map((m) => m[1]);
+          text = JSON.stringify({
+            summary: 'Organized into two clear hierarchical chapters.',
+            chapters: [
+              { title: 'Part I: Foundations / Heat & Surface', reason: 'Core physics first', unitIds: idMatches.slice(0, Math.max(1, idMatches.length - 1)) },
+              ...(idMatches.length > 1 ? [{ title: 'Part II: Transfer / Everyday Practice', reason: 'Applied synthesis', unitIds: idMatches.slice(idMatches.length - 1) }] : []),
+            ],
+          });
+        } else if (sys.includes('inline thinking partner')) {
+          text = 'Controlling the single governing variable flips the outcome immediately without relying on guesswork.';
+        } else {
+          text = JSON.stringify({
+            directAnswer: 'Viral restaurants collapse when **novelty signaling** drives initial queues faster than repeat-visit unit economics can sustain.',
+            suggestedHandbookTitle: 'Mental Models of Society',
+            suggestedSection: 'Markets & Incentives',
+            relatedHandbookId: 'hb-society',
+            relatedUnitId: 'u-symbol-consumption',
+            relatedReason: 'Both phenomena are governed by symbolic status signals outpacing functional repeat utility.',
+            lenses: [
+              {
+                id: 'lens-1',
+                domain: 'Behavioral Economics',
+                title: 'Novelty Spikes vs Repeat-Visit Equilibrium',
+                teaser: 'Why social proof fills the opening month yet cannot pay year-two rent.',
+                body: 'Early queues are fueled by curiosity and social signaling. Once the first wave posts photos, survival depends strictly on repeat-visit value.',
+                takeaway: 'Separate first-trial hype from repeat-purchase retention.',
+                followUps: [
+                  'How do classic neighborhood spots beat viral chains over 5 years?',
+                  'What breaks this dynamic in luxury fashion?',
+                ],
+              },
+              {
+                id: 'lens-2',
+                domain: 'Unit Economics',
+                title: 'Fixed Rent Locked In at Peak Hype',
+                teaser: 'Signing peak-traffic leases turns a normal cooldown into insolvency.',
+                body: 'Expanding locations or signing prime leases during an abnormal demand spike locks in high fixed costs right before demand normalizes.',
+                takeaway: 'Never commit fixed overhead to peak transient demand.',
+                followUps: ['How can a founder test baseline demand before scaling?'],
+              },
+            ],
+          });
+        }
+        route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: true, text, creditsUsed: 12, balanceAfter: 2988, modelUsed: 'gemini-3-flash-preview' }),
+        });
+      } else if (u.startsWith('https://collab.lemmapen.com/api/credits/me')) {
+        route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: true, user: { email: 'test@example.com', balanceCredits: 3000 }, freePool: { enabled: true, userRemaining: 3, userLimit: 3, globalRemaining: 90, globalLimit: 90 }, orders: [], ledger: [] }),
+        });
+      } else if (u.startsWith(`http://127.0.0.1:${port}`) || u.startsWith('data:') || u.startsWith('blob:')) {
         route.continue();
       } else {
         route.abort();
@@ -264,7 +324,7 @@ async function main() {
     const wsVisible = await page.isVisible('#btnSettingsBindFolder');
     record('Two-pane Settings tabs (AI / Usage / Profile / Appearance / Workspace) switch cleanly', usageVisible && profileVisible && appVisible && wsVisible);
     await page.click('[data-settings-tab="ai"]');
-    await page.click('input[name="aiProvider"][value="demo"] >> xpath=..');
+    await page.click('input[name="aiProvider"][value="credits"] >> xpath=..');
     await page.click('#btnSaveSettings');
     await page.waitForTimeout(150);
 
@@ -362,6 +422,23 @@ async function main() {
     );
     await page.click('#btnNavExplore');
     await page.waitForTimeout(100);
+
+    // Verify Demo Mode card is completely removed and configure mocked Credits session for live E2E exploration flow
+    const demoCardCount = await page.locator('input[name="aiProvider"][value="demo"]').count();
+    record('Demo Mode completely removed from AI Engine settings', demoCardCount === 0, `demoCards=${demoCardCount}`);
+
+    await page.evaluate(() => {
+      const cur = JSON.parse(localStorage.getItem('whypen_settings_v1') || '{}');
+      localStorage.setItem('whypen_settings_v1', JSON.stringify({
+        ...cur,
+        provider: 'credits',
+        creditsToken: 'test-session-token',
+        creditsEmail: 'test@example.com',
+        creditsBalance: 3000,
+      }));
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForTimeout(150);
 
     await page.fill('#askInput', 'Why do viral restaurants have huge lines yet often close within a year?');
     await page.click('#btnAskSubmit');

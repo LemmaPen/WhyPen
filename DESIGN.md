@@ -79,9 +79,9 @@ WhyPen/
     └── js/
         ├── i18n.js              # 6-language UI localization (English default + browser detection)
         ├── icons.js             # Monochrome SVG icon set
-        ├── demo-data.js         # Built-in no-key interactive demos
+        ├── demo-data.js         # Initial sample handbooks & starter topic seeds
         ├── storage.js           # IndexedDB / File System Access API / Local Bridge .md sync
-        ├── ai-engine.js         # Multi-engine adapter (Demo / Local CLI / Ollama / OpenRouter / API / Credits)
+        ├── ai-engine.js         # Multi-engine adapter (Credits / OpenRouter / API / Local CLI / Ollama)
         ├── openrouter-oauth.js  # Zero-backend OpenRouter OAuth 2.0 PKCE
         ├── exporters.js         # .md / interactive .html / .pdf / .png exporters
         └── app.js               # State machine, canvas, handbook reader, and export studio
@@ -90,7 +90,7 @@ WhyPen/
 | Dimension | Mode A: Public Web App (`whypen.lemmapen.com`) | Mode B: Local Bridge (`npx github:LemmaPen/WhyPen` / Tray Helper) |
 | :--- | :--- | :--- |
 | **Best For** | Instant trial, everyday web & mobile users | Desktop users with local AI CLIs or local Markdown vaults |
-| **AI Engines** | Built-in demos, optional Cloud Credits, OpenRouter OAuth, BYO API Key, Local Ollama | All web engines plus local `claude`, `codex`, `gemini`, and `agy` CLI detection |
+| **AI Engines** | WhyPen Cloud Credits (daily free pool + packs), OpenRouter OAuth, BYO API Key, Local Ollama | All web engines plus local `claude`, `codex`, `gemini`, and `agy` CLI detection |
 | **Storage** | Browser IndexedDB (+ Chromium File System Access `.md` folder sync) | Reads & writes real `.md` handbooks directly inside `~/WhyPen-Notebooks` |
 | **Security Model** | Static client; keys stay in browser storage; optional metered proxy keeps upstream secrets server-side | Strictly binds `127.0.0.1`, allowlisted CORS origins, per-session token, `shell: false` CLI execution in `os.tmpdir()`, strict static path containment |
 

@@ -1,7 +1,6 @@
 // Unified AI Engine for WhyPen (Language-Aware)
-//   Supports: Interactive Demo Mode | Local CLI Bridge | OpenAI-compatible API | Gemini API | Local Ollama
+//   Supports: WhyPen Credits | OpenRouter OAuth | Local CLI Bridge | OpenAI-compatible API | Gemini API | Local Ollama
 
-import { getDemoExplorations, getDemoGapChecks } from './demo-data.js';
 import { getCurrentLang, getLangMeta } from './i18n.js';
 
 function formatProfileBlock(profile) {
@@ -71,7 +70,7 @@ export function resolveEffort({ setting = 'auto', task = 'explore', question = '
 }
 
 async function callModelText({ settings, bridgeInfo, effort = 'medium', systemPrompt, userPrompt }) {
-  const provider = settings.provider || 'demo';
+  const provider = settings.provider || 'credits';
 
   if (provider === 'credits') {
     if (!settings.creditsToken) {
@@ -115,7 +114,7 @@ async function callModelText({ settings, bridgeInfo, effort = 'medium', systemPr
 
   if (provider === 'bridge') {
     if (!bridgeInfo?.available) {
-      throw new Error('Local CLI Helper not detected. Start it via `npx github:LemmaPen/WhyPen` or WhyPen_Helper, or switch to Cloud Credits / OpenRouter / API / Demo mode in Settings.');
+      throw new Error('Local CLI Helper not detected. Download Native Local Helper or run `npx github:LemmaPen/WhyPen`, or switch to Cloud Credits / OpenRouter / API in Settings.');
     }
     const base = bridgeInfo.baseUrl || '';
     const res = await fetch(`${base}/api/complete`, {
@@ -252,97 +251,11 @@ async function callModelText({ settings, bridgeInfo, effort = 'medium', systemPr
     return data?.message?.content || '';
   }
 
-  throw new Error('Demo mode');
-}
-
-function findLocalRelatedUnit(question, handbooks) {
-  const q = String(question || '').toLowerCase();
-  let best = null;
-  let bestScore = 0;
-  for (const hb of handbooks || []) {
-    for (const u of hb.units || []) {
-      const kws = Array.isArray(u.keywords) ? u.keywords : [];
-      let score = 0;
-      for (const kw of kws) {
-        if (kw && q.includes(String(kw).toLowerCase())) score += 2;
-      }
-      if (u.title && q.includes(u.title.slice(0, 4).toLowerCase())) score += 1;
-      if (score > bestScore) {
-        bestScore = score;
-        best = { hb, unit: u, score };
-      }
-    }
-  }
-  return bestScore >= 2 ? best : null;
-}
-
-function buildDemoExploreResult(question, handbooks, lang) {
-  const q = String(question || '').trim();
-  const ql = q.toLowerCase();
-  const explorations = getDemoExplorations(lang);
-
-  for (const key of Object.keys(explorations)) {
-    const preset = explorations[key];
-    if (preset.match.some((m) => ql.includes(String(m).toLowerCase()))) {
-      return {
-        ...structuredClone(preset),
-        question: q,
-        isDemo: true,
-      };
-    }
-  }
-
-  const matched = findLocalRelatedUnit(q, handbooks);
-  return {
-    question: q,
-    isDemo: true,
-    isGenericDemo: true,
-    suggestedHandbookId: matched?.hb?.id || '',
-    suggestedHandbookTitle: matched?.hb?.title || 'Everyday Principles Notebook',
-    directAnswer:
-      `Great question! You are currently in **No-Key Demo Mode** (open Settings to connect Cloud Credits, OpenRouter, an API key, Ollama, or a local CLI via \`npx github:LemmaPen/WhyPen\`). Here is a preview of how WhyPen breaks "${q}" into clickable principle lenses:`,
-    relatedUnitId: matched?.unit?.id || '',
-    relatedHandbookId: matched?.hb?.id || '',
-    relatedReason: matched ? `Detected a link with "${matched.unit.title}" in "${matched.hb.title}".` : '',
-    lenses: [
-      {
-        id: 'lens-demo-mechanism',
-        domain: 'First Principles · Core Mechanism',
-        title: `What are the 2 decisive variables behind "${q.slice(0, 26)}${q.length > 26 ? '…' : ''}"?`,
-        teaser: 'Skip rote checklists — look straight at the causal levers that flip the outcome.',
-        body: 'WhyPen avoids disposable 1-2-3 lists and focuses on **causal mechanisms**: which hidden variable changes everything once you control it?\n\nConnect Cloud Credits, an API key, Ollama, or a local CLI via `npx github:LemmaPen/WhyPen` to generate live, tailored first-principles breakdowns for any question.',
-        takeaway: 'Remember the governing variable, not a fragile step-by-step recipe.',
-        followUps: [
-          'What happens if we flip one of the governing variables?',
-          'Under what boundary conditions does this mechanism stop holding?',
-        ],
-      },
-      {
-        id: 'lens-demo-lens',
-        domain: 'Interdisciplinary Lens',
-        title: 'See this through a reusable mental model',
-        teaser: 'Plain intuition first, formal theory name last — zero pretentious jargon.',
-        body: 'Everyday puzzles often mirror classic models from physics, economics, game theory, or psychology. WhyPen explains the mechanism in everyday language first, and names the model only after it clicks.',
-        takeaway: 'Once a pattern has a clear mental handle, you spot it everywhere.',
-      },
-      {
-        id: 'lens-demo-transfer',
-        domain: 'Active Synthesis · Transfer',
-        title: 'Apply this principle to two unrelated domains',
-        teaser: 'Click "Probe / Explain in My Words" below to test your intuition and save it.',
-        body: 'Try clicking **Probe / Explain in My Words** below to test **Analogy / Counterexample**, **Transfer to Other Cases**, or **Feynman Check**, then crystallize your own takeaway into a living handbook.',
-        takeaway: 'Knowledge sticks when you actively choose, challenge, and restate it.',
-      },
-    ],
-  };
+  throw new Error('Please sign in to WhyPen Credits (daily free pool) or configure an AI engine in Settings.');
 }
 
 export async function exploreQuestion({ question, handbooks, profile, settings, bridgeInfo, lang = getCurrentLang() }) {
   const effortMeta = resolveEffort({ setting: settings.effort, task: 'explore', question });
-  if ((settings.provider || 'demo') === 'demo') {
-    await new Promise((r) => setTimeout(r, 280));
-    return { ...buildDemoExploreResult(question, handbooks, lang), effortMeta };
-  }
 
   const langMeta = getLangMeta(lang);
   const systemPrompt = `You are WhyPen's first-principles thinking partner.
@@ -419,27 +332,6 @@ export async function followUpOnPrinciple({
   bridgeInfo,
   lang = getCurrentLang(),
 }) {
-  if ((settings.provider || 'demo') === 'demo') {
-    await new Promise((r) => setTimeout(r, 240));
-    const title = principle.title || 'this principle';
-    if (mode === 'example') {
-      return `**Everyday Analogy & Counterexample**:\n\nFor "${title}", think of it as a threshold switch — once that single condition breaks, surface tricks stop working.\n\n**Where does it fail?** Whenever the goal changes (e.g., gentle braising instead of high-heat searing, or habitual staples instead of novelty status goods), the boundary of the rule shifts. **Knowing the boundary makes the principle truly yours.**`;
-    }
-    if (mode === 'transfer') {
-      const isKitchen = /cook|heat|moisture|protein|pan|physics|kitchen|sear/i.test(`${principle.domain} ${principle.title}`);
-      return isKitchen
-        ? `**Cross-Domain Transfer**:\n\nThe exact same physics transfers straight to other foods:\n1. **Pan-seared tofu without crumbling**: blot slices dry, use a hot pan + oil barrier, and wait for a crisp crust to self-release before flipping;\n2. **Crispy air-fryer wings**: pat marinade off the skin before lightly oiling — otherwise the first 10 minutes merely steam the chicken.`
-        : `**Cross-Domain Transfer**:\n\nApply this exact same lens to two other everyday puzzles:\n1. **Limited-edition sneakers & luxury drops**: customers pay for scarcity signals, not extra walking comfort;\n2. **Deeply discounted annual gym memberships**: the business model relies on optimistic sign-ups paired with low repeat attendance.`;
-    }
-    if (mode === 'feynman') {
-      return `**1. What you nailed**: Your plain-language summary ("${(userInput || '').slice(0, 48)}") hits the core causal mechanism cleanly.\n\n**2. One small angle to sharpen**: Try testing one boundary condition — what single change in context would flip this outcome?\n\n**Tip**: Click "+ Save My Words to Handbook" below to keep your own phrasing center stage!`;
-    }
-    if (mode === 'simpler') {
-      return `**Plain-English Version**:\n\nStripping away all jargon from "${title}": **most outcomes are decided by one hidden switch early on, not by trying harder at the last step.** Control that switch and everything downstream gets effortless.`;
-    }
-    return `Following up on "${userInput}": this touches a sharp edge of "${title}". (Demo mode — connect Cloud Credits, a local CLI via \`npx github:LemmaPen/WhyPen\`, an API key, or Ollama in Settings for live reasoning.)`;
-  }
-
   const langMeta = getLangMeta(lang);
   const modeInstructions = {
     free: 'Answer the follow-up concisely and sharply in 2-3 short paragraphs. No filler.',
@@ -466,29 +358,6 @@ Task: ${modeInstructions[mode] || modeInstructions.free}`;
 }
 
 export async function runHandbookGapCheck({ handbook, profile, settings, bridgeInfo, lang = getCurrentLang() }) {
-  if ((settings.provider || 'demo') === 'demo') {
-    await new Promise((r) => setTimeout(r, 250));
-    const presets = getDemoGapChecks(lang);
-    if (presets[handbook.id]) {
-      return structuredClone(presets[handbook.id]);
-    }
-    return {
-      summary: `"${handbook.title}" currently has ${(handbook.units || []).length} core principles. Exploring these 2 missing angles will round out your mental model:`,
-      missing: [
-        {
-          title: 'Boundaries & Counterexamples: When do these rules fail?',
-          reason: 'True mastery means knowing not just when a principle works, but where its edge lies.',
-          question: `What are the most common counterexamples and misconceptions in "${handbook.title}"?`,
-        },
-        {
-          title: 'From Isolated Principles to a 30-Second Checklist',
-          reason: 'Connect your individual insights into one reusable decision framework.',
-          question: `How can the core principles of "${handbook.title}" be combined into one practical framework?`,
-        },
-      ],
-    };
-  }
-
   const langMeta = getLangMeta(lang);
   const unitsSummary = (handbook.units || [])
     .map((u, i) => `${i + 1}. ${u.title} (${u.domain || ''}) — Origin: ${(u.origins || []).join(' / ')}`)
@@ -526,42 +395,6 @@ export async function organizeHandbook({ handbook, profile, settings, bridgeInfo
   }
 
   const effortMeta = resolveEffort({ setting: settings.effort, task: 'organize' });
-
-  if ((settings.provider || 'demo') === 'demo') {
-    await new Promise((r) => setTimeout(r, 320));
-    // Smart local grouping by domain / conceptual progression for instant demo
-    const groups = new Map();
-    for (const u of units) {
-      const dom = String(u.domain || '').trim();
-      let chName = '';
-      if (/heat|moisture|physics|maillard|temperature/i.test(`${dom} ${u.title}`)) {
-        chName = 'I. Heat Physics / Temperature & Maillard';
-      } else if (/surface|protein|non-?stick|oil/i.test(`${dom} ${u.title}`)) {
-        chName = 'I. Heat Physics / Surface & Non-Stick';
-      } else if (/method|practice|workflow/i.test(`${dom} ${u.title}`)) {
-        chName = 'II. Practice / Transferable Methods';
-      } else if (/sociology|psychology|behavioral|bias|signal/i.test(`${dom} ${u.title}`)) {
-        chName = 'I. Individual Lens / Psychology & Signals';
-      } else if (/game|economics|incentive|barrier|strategy|market/i.test(`${dom} ${u.title}`)) {
-        chName = 'II. Collective Lens / Games & Incentives';
-      } else {
-        chName = dom || 'Core Principles';
-      }
-      if (!groups.has(chName)) groups.set(chName, []);
-      groups.get(chName).push(u.id);
-    }
-    const chapters = [...groups.entries()].map(([title, unitIds]) => ({
-      title,
-      reason: 'Grouped from foundational intuition to structural mechanism for smooth book-like reading.',
-      unitIds,
-    }));
-    return {
-      effortMeta,
-      summary: `Grouped ${units.length} principles in "${handbook.title}" into ${chapters.length} logical chapters ordered from intuition to structure (your personal thoughts remain untouched).`,
-      chapters,
-    };
-  }
-
   const langMeta = getLangMeta(lang);
   const unitList = units
     .map((u) => `- id: "${u.id}" | title: "${u.title}" | domain: "${u.domain || ''}" | section: "${u.section || ''}" | thought: "${(u.thought || '').slice(0, 80)}"`)
