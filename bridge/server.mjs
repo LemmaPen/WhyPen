@@ -335,7 +335,7 @@ function runCliCompletion({ cliId, model, effort = 'medium', systemPrompt, userP
       if (cleanModel) args.push('--model', cleanModel);
       useStdin = true;
     } else if (chosen.id === 'codex') {
-      args = ['exec', '--sandbox', 'read-only', '-c', `model_reasoning_effort=${cleanEffort}`, '-'];
+      args = ['exec', '--skip-git-repo-check', '--sandbox', 'read-only', '-c', `model_reasoning_effort=${cleanEffort}`, '-'];
       if (cleanModel) args.splice(1, 0, '-m', cleanModel);
       useStdin = true;
     } else if (chosen.id === 'gemini') {
@@ -348,8 +348,11 @@ function runCliCompletion({ cliId, model, effort = 'medium', systemPrompt, userP
       args.push('-p', combinedPrompt);
     }
 
+    const isolatedCwd = path.join(os.tmpdir(), 'whypen-cli-sandbox');
+    try { fs.mkdirSync(isolatedCwd, { recursive: true }); } catch {}
+
     const child = spawn(spawnBin, [...prefixArgs, ...args], {
-      cwd: os.tmpdir(),
+      cwd: isolatedCwd,
       stdio: ['pipe', 'pipe', 'pipe'],
       shell: false,
       windowsHide: true,
