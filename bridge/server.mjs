@@ -160,16 +160,39 @@ function findExtraBinaryPaths(cmd) {
       list.push(path.join(dir, `${cmd}.exe`), path.join(dir, `${cmd}.cmd`));
     }
   } else {
-    list.push(
-      path.join(nodeBinDir, cmd),
-      path.join(home, '.local', 'bin', cmd),
-      path.join(home, '.antigravity', 'bin', cmd),
-      path.join(home, '.bun', 'bin', cmd),
-      `/opt/homebrew/bin/${cmd}`,
-      `/usr/local/bin/${cmd}`
-    );
+    const extraDirs = [
+      nodeBinDir,
+      path.join(home, '.local', 'bin'),
+      path.join(home, '.claude', 'local'),
+      path.join(home, '.antigravity', 'bin'),
+      path.join(home, '.npm-global', 'bin'),
+      path.join(home, '.volta', 'bin'),
+      path.join(home, '.bun', 'bin'),
+      path.join(home, 'Library', 'pnpm'),
+      '/opt/homebrew/bin',
+      '/usr/local/bin',
+    ];
+    for (const dir of extraDirs) {
+      if (dir) list.push(path.join(dir, cmd));
+    }
+    const nvmRoot = path.join(home, '.nvm', 'versions', 'node');
+    for (const sub of findNewestBinaryInSubdirs(nvmRoot, path.join('bin', cmd))) {
+      list.push(sub);
+    }
   }
   return list;
+}
+
+function isExecutableFile(cand) {
+  try {
+    if (!cand || !fs.existsSync(cand) || !fs.statSync(cand).isFile()) return false;
+    if (process.platform !== 'win32') {
+      fs.accessSync(cand, fs.constants.X_OK);
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function commandExists(cmd) {
@@ -182,15 +205,11 @@ function commandExists(cmd) {
   for (const dir of pathDirs) {
     for (const ext of exts) {
       const cand = path.join(dir, `${cmd}${ext}`);
-      try {
-        if (fs.existsSync(cand) && fs.statSync(cand).isFile()) return cand;
-      } catch {}
+      if (isExecutableFile(cand)) return cand;
     }
   }
   for (const cand of findExtraBinaryPaths(cmd)) {
-    try {
-      if (cand && fs.existsSync(cand) && fs.statSync(cand).isFile()) return cand;
-    } catch {}
+    if (isExecutableFile(cand)) return cand;
   }
   return null;
 }
