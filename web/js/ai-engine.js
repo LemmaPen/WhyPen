@@ -115,7 +115,7 @@ async function callModelText({ settings, bridgeInfo, effort = 'medium', systemPr
 
   if (provider === 'bridge') {
     if (!bridgeInfo?.available) {
-      throw new Error('Local CLI Helper not detected. Double-click WhyPen_Helper or run `npx whypen`, or switch to OpenRouter / API / Demo mode in Settings.');
+      throw new Error('Local CLI Helper not detected. Start it via `npx github:LemmaPen/WhyPen` or WhyPen_Helper, or switch to Cloud Credits / OpenRouter / API / Demo mode in Settings.');
     }
     const base = bridgeInfo.baseUrl || '';
     const res = await fetch(`${base}/api/complete`, {
@@ -208,7 +208,7 @@ async function callModelText({ settings, bridgeInfo, effort = 'medium', systemPr
     if (!settings.geminiApiKey) {
       throw new Error('Please configure your Google Gemini API Key in Settings first.');
     }
-    const model = settings.geminiModel || 'gemini-2.5-flash';
+    const model = settings.geminiModel || 'gemini-3-flash-preview';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.geminiApiKey)}`;
     const genCfg = { temperature: 0.65 };
     if (/2\.5/.test(model)) {
@@ -300,7 +300,7 @@ function buildDemoExploreResult(question, handbooks, lang) {
     suggestedHandbookId: matched?.hb?.id || '',
     suggestedHandbookTitle: matched?.hb?.title || 'Everyday Principles Notebook',
     directAnswer:
-      `Great question! You are currently in **No-Key Demo Mode** (open Settings to connect Cloud Credits, OpenRouter, an API key, Ollama, or a local CLI via \`npx whypen\`). Here is a preview of how WhyPen breaks "${q}" into clickable principle lenses:`,
+      `Great question! You are currently in **No-Key Demo Mode** (open Settings to connect Cloud Credits, OpenRouter, an API key, Ollama, or a local CLI via \`npx github:LemmaPen/WhyPen\`). Here is a preview of how WhyPen breaks "${q}" into clickable principle lenses:`,
     relatedUnitId: matched?.unit?.id || '',
     relatedHandbookId: matched?.hb?.id || '',
     relatedReason: matched ? `Detected a link with "${matched.unit.title}" in "${matched.hb.title}".` : '',
@@ -310,7 +310,7 @@ function buildDemoExploreResult(question, handbooks, lang) {
         domain: 'First Principles · Core Mechanism',
         title: `What are the 2 decisive variables behind "${q.slice(0, 26)}${q.length > 26 ? '…' : ''}"?`,
         teaser: 'Skip rote checklists — look straight at the causal levers that flip the outcome.',
-        body: 'WhyPen avoids disposable 1-2-3 lists and focuses on **causal mechanisms**: which hidden variable changes everything once you control it?\n\nConnect an API key, Ollama, or a local CLI via `npx whypen` to generate live, tailored first-principles breakdowns for any question.',
+        body: 'WhyPen avoids disposable 1-2-3 lists and focuses on **causal mechanisms**: which hidden variable changes everything once you control it?\n\nConnect Cloud Credits, an API key, Ollama, or a local CLI via `npx github:LemmaPen/WhyPen` to generate live, tailored first-principles breakdowns for any question.',
         takeaway: 'Remember the governing variable, not a fragile step-by-step recipe.',
         followUps: [
           'What happens if we flip one of the governing variables?',
@@ -437,7 +437,7 @@ export async function followUpOnPrinciple({
     if (mode === 'simpler') {
       return `**Plain-English Version**:\n\nStripping away all jargon from "${title}": **most outcomes are decided by one hidden switch early on, not by trying harder at the last step.** Control that switch and everything downstream gets effortless.`;
     }
-    return `Following up on "${userInput}": this touches a sharp edge of "${title}". (Demo mode — connect a local CLI via \`npx whypen\`, an API key, or Ollama in Settings for live reasoning.)`;
+    return `Following up on "${userInput}": this touches a sharp edge of "${title}". (Demo mode — connect Cloud Credits, a local CLI via \`npx github:LemmaPen/WhyPen\`, an API key, or Ollama in Settings for live reasoning.)`;
   }
 
   const langMeta = getLangMeta(lang);

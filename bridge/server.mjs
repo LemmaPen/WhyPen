@@ -97,9 +97,7 @@ function buildCorsHeaders(req, extraOrigins = []) {
     headers['Vary'] = 'Origin';
     headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
     headers['Access-Control-Allow-Headers'] = 'Content-Type, X-WhyPen-Token';
-    if (req.headers['access-control-request-private-network'] === 'true') {
-      headers['Access-Control-Allow-Private-Network'] = 'true';
-    }
+    headers['Access-Control-Allow-Private-Network'] = 'true';
   }
   return headers;
 }

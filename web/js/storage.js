@@ -1,7 +1,7 @@
 // Local-First Dual Storage Adapter
 //   1. Browser localStorage (works offline everywhere, including mobile)
 //   2. Optional Chrome/Edge Local Folder sync via File System Access API (.md files)
-//   3. Automatic Local CLI Bridge sync when running via `npx whypen` (reads/writes real .md files)
+//   3. Automatic Local CLI Bridge sync when running via `npx github:LemmaPen/WhyPen` (reads/writes real .md files)
 
 import { getInitialHandbooks, getDefaultProfile } from './demo-data.js';
 import { getCurrentLang, t } from './i18n.js';
@@ -32,13 +32,14 @@ export const DEFAULT_SETTINGS = {
   openaiApiKey: '',
   openaiModel: 'deepseek-chat',
   geminiApiKey: '',
-  geminiModel: 'gemini-2.5-flash',
+  geminiModel: 'gemini-3-flash-preview',
   ollamaBaseUrl: 'http://127.0.0.1:11434',
   ollamaModel: 'qwen2.5:7b',
 };
 
 let _dirHandle = null;
 let _bridgeInfo = null; // { available, token, notebooksDir, clis: [...] }
+let _bridgeProbeStatus = { blockedByLna: false };
 
 export function slugify(text, fallback = 'handbook') {
   const s = String(text || '')
@@ -284,41 +285,66 @@ export function saveTheme(theme) {
 async function probeBridgeAt(baseUrl, timeoutMs = 950) {
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : 0;
+  const started = Date.now();
   try {
     const res = await fetch(`${baseUrl}/api/health`, {
       cache: 'no-store',
       signal: ctrl?.signal,
     });
-    if (!res.ok) return null;
+    if (!res.ok) return { info: null, errorType: 'http' };
     const data = await res.json();
     if (data && data.ok && data.app === 'whypen-bridge') {
-      return { ...data, baseUrl };
+      return { info: { ...data, baseUrl }, errorType: '' };
     }
-  } catch {
-    // Bridge not listening at this endpoint
+    return { info: null, errorType: 'invalid' };
+  } catch (err) {
+    const elapsed = Date.now() - started;
+    const isAbort = err?.name === 'AbortError';
+    return { info: null, errorType: isAbort ? 'timeout' : 'network', elapsed };
   } finally {
     if (timer) clearTimeout(timer);
+  }
+}
+
+async function isLoopbackPermissionDenied() {
+  try {
+    if (typeof navigator === 'undefined' || !navigator.permissions?.query) return false;
+    const status = await navigator.permissions.query({ name: 'local-network-access' });
+    return status?.state === 'denied';
+  } catch {
+    return false;
+  }
+}
+
+export async function detectLocalBridge({ manual = false } = {}) {
+  _bridgeInfo = null;
+  _bridgeProbeStatus = { blockedByLna: false };
+  // 1. Try same-origin first (e.g. opened directly at http://127.0.0.1:3876)
+  if (location.protocol !== 'file:') {
+    const sameOrigin = await probeBridgeAt('', 800);
+    if (sameOrigin.info) {
+      _bridgeInfo = sameOrigin.info;
+      return _bridgeInfo;
+    }
+  }
+  // 2. Auto-discover running WhyPen Helper on 127.0.0.1:3876 from public web (e.g. https://whypen.lemmapen.com)
+  // Give manual clicks a longer timeout so users have time to click Allow in Chrome/Edge's Local Network Access prompt.
+  const localHelper = await probeBridgeAt('http://127.0.0.1:3876', manual ? 12000 : 950);
+  if (localHelper.info) {
+    _bridgeInfo = localHelper.info;
+    return _bridgeInfo;
+  }
+  if (location.protocol === 'https:') {
+    const denied = await isLoopbackPermissionDenied();
+    if (denied || (manual && localHelper.errorType === 'network' && (localHelper.elapsed || 0) < 250)) {
+      _bridgeProbeStatus = { blockedByLna: true };
+    }
   }
   return null;
 }
 
-export async function detectLocalBridge() {
-  _bridgeInfo = null;
-  // 1. Try same-origin first (e.g. opened directly at http://127.0.0.1:3876)
-  if (location.protocol !== 'file:') {
-    const sameOrigin = await probeBridgeAt('', 800);
-    if (sameOrigin) {
-      _bridgeInfo = sameOrigin;
-      return _bridgeInfo;
-    }
-  }
-  // 2. Auto-discover running WhyPen Tray Helper on 127.0.0.1:3876 from public web (e.g. https://whypen.lemmapen.com)
-  const localHelper = await probeBridgeAt('http://127.0.0.1:3876', 950);
-  if (localHelper) {
-    _bridgeInfo = localHelper;
-    return _bridgeInfo;
-  }
-  return null;
+export function getBridgeLastProbeStatus() {
+  return _bridgeProbeStatus;
 }
 
 export function getBridgeInfo() {
@@ -419,7 +445,7 @@ export function getBoundFolderName() {
 
 export async function bindLocalFolder(handbooks) {
   if (!canBindLocalFolder()) {
-    throw new Error('Your browser does not support direct local folder binding. Use desktop Chrome / Edge or run `npx whypen`.');
+    throw new Error('Your browser does not support direct local folder binding. Use desktop Chrome / Edge or run `npx github:LemmaPen/WhyPen`.');
   }
   const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
   _dirHandle = handle;

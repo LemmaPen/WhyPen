@@ -62,7 +62,7 @@ WhyPen is **100% local-first with zero external npm dependencies**. The same sta
 WhyPen/
 ├── README.md                    # Quick start & feature overview
 ├── DESIGN.md                    # Product & architecture design
-├── package.json                 # Enables `npx whypen`
+├── package.json                 # Enables `npx github:LemmaPen/WhyPen`
 ├── wrangler.toml                # Cloudflare Workers Static Assets deployment
 ├── bridge/
 │   └── server.mjs               # Zero-dependency Node.js local bridge (127.0.0.1)
@@ -87,7 +87,7 @@ WhyPen/
         └── app.js               # State machine, canvas, handbook reader, and export studio
 ```
 
-| Dimension | Mode A: Public Web App (`whypen.lemmapen.com`) | Mode B: Local Bridge (`npx whypen` / Tray Helper) |
+| Dimension | Mode A: Public Web App (`whypen.lemmapen.com`) | Mode B: Local Bridge (`npx github:LemmaPen/WhyPen` / Tray Helper) |
 | :--- | :--- | :--- |
 | **Best For** | Instant trial, everyday web & mobile users | Desktop users with local AI CLIs or local Markdown vaults |
 | **AI Engines** | Built-in demos, optional Cloud Credits, OpenRouter OAuth, BYO API Key, Local Ollama | All web engines plus local `claude`, `codex`, `gemini`, and `agy` CLI detection |

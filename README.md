@@ -39,13 +39,13 @@ Already subscribe to **Claude Code**, **OpenAI Codex CLI**, **Gemini CLI**, or *
 - **macOS**: Double-click `helper/WhyPen_Helper.command`.
 - Once running locally on `127.0.0.1:3876`, both the local URL and `https://whypen.lemmapen.com` automatically detect and connect to the bridge (strictly allowlisted origins + session token).
 
-### Option 3: Terminal / Self-Host (`npx whypen`)
+### Option 3: Terminal / Self-Host (`npx github:LemmaPen/WhyPen`)
 Requires Node.js 18+ (zero external npm dependencies):
 
 ```bash
+npx github:LemmaPen/WhyPen
+# or from a local clone:
 node ./bridge/server.mjs
-# or via npm:
-npx whypen
 ```
 
 Automatically detects locally installed AI CLIs and saves clean Markdown handbooks into `~/WhyPen-Notebooks` (customizable via `--dir`).

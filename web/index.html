@@ -300,7 +300,7 @@
                 <label class="provider-card" id="providerCardBridge">
                   <input type="radio" name="aiProvider" value="bridge" />
                   <strong data-i18n="provBridgeTitle">Local Helper / CLI</strong>
-                  <span id="bridgeDetectHint" data-i18n="provBridgeDesc">Double-click WhyPen Helper (no console) or run `npx whypen`</span>
+                  <span id="bridgeDetectHint" data-i18n="provBridgeDesc">Use local Claude / Codex / Gemini / agy CLI with zero API keys</span>
                 </label>
                 <label class="provider-card">
                   <input type="radio" name="aiProvider" value="openai" />
@@ -310,7 +310,7 @@
                 <label class="provider-card">
                   <input type="radio" name="aiProvider" value="gemini" />
                   <strong data-i18n="provGeminiTitle">Google Gemini API</strong>
-                  <span data-i18n="provGeminiDesc">Direct Gemini 2.5 Pro / Flash</span>
+                  <span data-i18n="provGeminiDesc">Direct Gemini 3 / 2.5 Flash &amp; Pro</span>
                 </label>
                 <label class="provider-card">
                   <input type="radio" name="aiProvider" value="ollama" />
@@ -374,7 +374,7 @@
                 <input id="openrouterModel" class="form-input" type="text" placeholder="openrouter/free" />
                 <div class="quick-presets">
                   <button type="button" class="preset-chip" data-or-model="openrouter/free">Free ($0)</button>
-                  <button type="button" class="preset-chip" data-or-model="google/gemini-2.5-flash">Gemini 2.5 Flash</button>
+                  <button type="button" class="preset-chip" data-or-model="google/gemini-3-flash-preview">Gemini 3 Flash</button>
                   <button type="button" class="preset-chip" data-or-model="deepseek/deepseek-chat-v3-0324">DeepSeek V3</button>
                   <button type="button" class="preset-chip" data-or-model="anthropic/claude-sonnet-4">Claude Sonnet 4</button>
                 </div>
@@ -435,7 +435,7 @@
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="geminiModel">Model</label>
-                  <input id="geminiModel" class="form-input" type="text" placeholder="gemini-2.5-flash" />
+                  <input id="geminiModel" class="form-input" type="text" placeholder="gemini-3-flash-preview" />
                 </div>
               </div>
             </div>

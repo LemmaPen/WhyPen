@@ -29,6 +29,7 @@ import {
   loadTheme,
   saveTheme,
   detectLocalBridge,
+  getBridgeLastProbeStatus,
   canBindLocalFolder,
   getBoundFolderName,
   bindLocalFolder,
@@ -2352,7 +2353,8 @@ function renderBridgeSettingsState() {
     }
     bSel.value = s.bridgeCli || 'auto';
   } else {
-    bBox.innerHTML = t('bridgeOfflineMsg');
+    const probe = getBridgeLastProbeStatus();
+    bBox.innerHTML = probe?.blockedByLna ? t('bridgeLnaBlockedMsg') : t('bridgeOfflineMsg');
     if (guideBox) {
       guideBox.style.display = '';
       guideBox.innerHTML = `
@@ -2361,7 +2363,9 @@ function renderBridgeSettingsState() {
           <li>${t('bridgeGuideStep2')}</li>
         </ol>
         <div class="bridge-guide-actions">
-          <button type="button" class="preset-chip" data-copy-cmd="npx whypen">${iconSvg('copy', 12)}<span>${escapeHtml(t('bridgeCopyNpxBtn'))}</span></button>
+          <button type="button" class="preset-chip" data-copy-cmd="npx github:LemmaPen/WhyPen">${iconSvg('copy', 12)}<span>${escapeHtml(t('bridgeCopyNpxBtn'))}</span></button>
+          <a class="preset-chip" href="https://github.com/LemmaPen/WhyPen/archive/refs/heads/main.zip" target="_blank" rel="noopener">${escapeHtml(t('bridgeDownloadHelperBtn'))}</a>
+          <a class="preset-chip preset-chip-accent" href="http://127.0.0.1:3876/" target="_blank" rel="noopener">${escapeHtml(t('bridgeOpenLocalBtn'))}</a>
         </div>
       `;
       guideBox.querySelectorAll('[data-copy-cmd]').forEach((btn) => {
@@ -2721,7 +2725,7 @@ function renderUsageSettingsTab() {
       }
     } else if (prov === 'openai' || prov === 'gemini') {
       title = prov === 'gemini'
-        ? `Google Gemini · ${s.geminiModel || 'gemini-2.5-flash'}`
+        ? `Google Gemini · ${s.geminiModel || 'gemini-3-flash-preview'}`
         : `Custom API · ${s.openaiModel || 'gpt-4o-mini'}`;
       pill = t('usageOwnKey');
       pillCls = 'usage-quota-pill amber';
@@ -2879,7 +2883,7 @@ async function handleBindFolder() {
     return;
   }
   if (!canBindLocalFolder()) {
-    showToast('Use desktop Chrome / Edge or run `npx whypen` for direct folder sync.', 3200);
+    showToast('Use desktop Chrome / Edge or run `npx github:LemmaPen/WhyPen` for direct folder sync.', 3200);
     return;
   }
   try {
@@ -3454,7 +3458,7 @@ function wireStaticEvents() {
       btn.textContent = t('bridgeConnectingBtn');
     }
     try {
-      state.bridgeInfo = await detectLocalBridge();
+      state.bridgeInfo = await detectLocalBridge({ manual: true });
       renderBridgeSettingsState();
       if (state.bridgeInfo?.available) {
         const clis = state.bridgeInfo.clis || [];

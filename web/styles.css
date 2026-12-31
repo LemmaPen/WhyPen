@@ -3146,15 +3146,15 @@ body.sidebar-resizing .sidebar-resizer::after {
 
 .provider-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+  gap: 6px;
 }
 
 .provider-card {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 10px 12px;
+  gap: 2px;
+  padding: 8px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg);
@@ -3171,13 +3171,14 @@ body.sidebar-resizing .sidebar-resizer::after {
 }
 
 .provider-card strong {
-  font-size: 13px;
+  font-size: 12.5px;
+  line-height: 1.25;
 }
 
 .provider-card span {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-muted);
-  line-height: 1.4;
+  line-height: 1.32;
 }
 
 .provider-panel {
@@ -3233,9 +3234,14 @@ body.sidebar-resizing .sidebar-resizer::after {
 }
 
 .preset-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   border: 1px solid var(--border);
   background: var(--surface);
-  padding: 2px 8px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding: 3px 9px;
   border-radius: 99px;
   font-size: 11.5px;
   cursor: pointer;
@@ -3244,6 +3250,13 @@ body.sidebar-resizing .sidebar-resizer::after {
 .preset-chip:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.preset-chip-accent {
+  border-color: var(--accent-border);
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 500;
 }
 
 .bridge-guide {
