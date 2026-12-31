@@ -1,0 +1,10 @@
+node_modules/
+notebooks/
+tests/.ui-shots/
+.wrangler/
+.dev.vars
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

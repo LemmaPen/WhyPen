@@ -1,0 +1,25 @@
+{
+  "name": "whypen",
+  "version": "0.1.0",
+  "description": "Ask a question. Uncover the principles. Own the knowledge. Local-first open-source thinking handbook by LemmaPen.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "whypen": "./bridge/server.mjs"
+  },
+  "scripts": {
+    "start": "node ./bridge/server.mjs",
+    "start:headless": "node ./bridge/server.mjs --no-open",
+    "test": "node ./tests/ui_test_suite.mjs"
+  },
+  "keywords": [
+    "ai",
+    "thinking",
+    "first-principles",
+    "learning",
+    "markdown",
+    "local-first",
+    "handbook",
+    "lemmapen"
+  ]
+}

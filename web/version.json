@@ -1,0 +1,6 @@
+{
+  "version": "0.1.0",
+  "releasedAt": "2026-12-31",
+  "notes": "Initial open-source release with living handbooks, local CLI bridge, shared AI Credits, and in-app update check.",
+  "downloadUrl": "https://github.com/LemmaPen/WhyPen/releases"
+}

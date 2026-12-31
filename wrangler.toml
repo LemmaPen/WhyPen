@@ -1,0 +1,10 @@
+name = "whypen"
+compatibility_date = "2025-12-01"
+
+routes = [
+  { pattern = "whypen.lemmapen.com", custom_domain = true }
+]
+
+[assets]
+directory = "./web"
+not_found_handling = "single-page-application"
