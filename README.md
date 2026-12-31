@@ -33,11 +33,11 @@ Open **[https://whypen.lemmapen.com](https://whypen.lemmapen.com)** directly —
 - **Bring Your Own AI**: supports 2-click **OpenRouter OAuth PKCE** (`$0` free-tier models available), **OpenAI-compatible APIs**, **Google Gemini API**, or offline **Local Ollama** with automatic model detection.
 - Supports direct local folder `.md` sync in Chromium browsers (Chrome / Edge).
 
-### Option 2: Zero-Console System Tray Helper (For Local AI CLIs)
-Already subscribe to **Claude Code**, **OpenAI Codex CLI**, **Gemini CLI**, or **Antigravity (`agy`)**? Run the zero-dependency helper to use your existing local CLI subscriptions with **zero API keys**:
-- **Windows**: Double-click `helper/WhyPen_Helper.vbs` (runs quietly in the system tray with no console window; right-click menu to open WhyPen, open your `.md` folder, toggle auto-start, or quit). Run `helper/Create_Desktop_Shortcut.bat` for a desktop shortcut.
-- **macOS**: Double-click `helper/WhyPen_Helper.command`.
-- Once running locally on `127.0.0.1:3876`, both the local URL and `https://whypen.lemmapen.com` automatically detect and connect to the bridge (strictly allowlisted origins + session token).
+### Option 2: Native Local Helper (Zero Node.js · Zero Terminal — For Local AI CLIs)
+Already subscribe to **Claude Code**, **OpenAI Codex CLI**, **Gemini CLI**, or **Antigravity (`agy`)**? Download the standalone native helper from **[Releases](https://github.com/LemmaPen/WhyPen/releases/latest)** — **no Node.js and no terminal required**:
+- **macOS (Apple Silicon & Intel Universal)**: Download `WhyPen-Helper-mac-universal.zip`, unzip, and right-click `WhyPen-Helper.app` → **Open**.
+- **Windows (64-bit)**: Download `WhyPen-Helper-win-x64.exe` and double-click to start silently in the background.
+- Automatically opens WhyPen locally at `http://127.0.0.1:3876`, detects installed local CLIs with **zero API keys**, and saves real Markdown handbooks directly into `~/WhyPen-Notebooks`.
 
 ### Option 3: Terminal / Self-Host (`npx github:LemmaPen/WhyPen`)
 Requires Node.js 18+ (zero external npm dependencies):

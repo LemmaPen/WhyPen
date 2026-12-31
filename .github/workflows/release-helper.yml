@@ -1,0 +1,135 @@
+name: Release Native WhyPen Helper
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.2.0)'
+        required: true
+        default: 'v0.2.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run unit tests
+        working-directory: native-helper
+        run: cargo test
+      - name: Build Windows x64 binary
+        working-directory: native-helper
+        run: cargo build --release
+      - name: Stage Windows artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item native-helper/target/release/whypen-helper.exe dist/WhyPen-Helper-win-x64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: whypen-helper-win
+          path: dist/WhyPen-Helper-win-x64.exe
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Run unit tests
+        working-directory: native-helper
+        run: cargo test
+      - name: Build macOS Universal binary (Apple Silicon + Intel)
+        working-directory: native-helper
+        run: |
+          cargo build --release --target aarch64-apple-darwin
+          cargo build --release --target x86_64-apple-darwin
+          mkdir -p ../dist/WhyPen-Helper.app/Contents/MacOS
+          lipo -create \
+            target/aarch64-apple-darwin/release/whypen-helper \
+            target/x86_64-apple-darwin/release/whypen-helper \
+            -output ../dist/WhyPen-Helper.app/Contents/MacOS/WhyPen-Helper
+          chmod +x ../dist/WhyPen-Helper.app/Contents/MacOS/WhyPen-Helper
+      - name: Package WhyPen-Helper.app
+        run: |
+          cat > dist/WhyPen-Helper.app/Contents/Info.plist <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key>
+            <string>WhyPen Helper</string>
+            <key>CFBundleDisplayName</key>
+            <string>WhyPen Helper</string>
+            <key>CFBundleIdentifier</key>
+            <string>com.lemmapen.whypen.helper</string>
+            <key>CFBundleVersion</key>
+            <string>0.2.0</string>
+            <key>CFBundleShortVersionString</key>
+            <string>0.2.0</string>
+            <key>CFBundleExecutable</key>
+            <string>WhyPen-Helper</string>
+            <key>CFBundlePackageType</key>
+            <string>APPL</string>
+            <key>LSUIElement</key>
+            <true/>
+            <key>NSHighResolutionCapable</key>
+            <true/>
+          </dict>
+          </plist>
+          EOF
+          codesign --force --deep --sign - dist/WhyPen-Helper.app
+          ditto -c -k --sequesterRsrc --keepParent dist/WhyPen-Helper.app dist/WhyPen-Helper-mac-universal.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: whypen-helper-mac
+          path: dist/WhyPen-Helper-mac-universal.zip
+
+  publish-release:
+    needs: [build-windows, build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Prepare checksums and release notes
+        shell: bash
+        run: |
+          mkdir -p release-files
+          cp artifacts/whypen-helper-win/WhyPen-Helper-win-x64.exe release-files/
+          cp artifacts/whypen-helper-mac/WhyPen-Helper-mac-universal.zip release-files/
+          cd release-files
+          sha256sum WhyPen-Helper-win-x64.exe WhyPen-Helper-mac-universal.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REL_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          cat > release-notes.md <<'EOF'
+          ## WhyPen Native Local Helper (Zero Node.js · Zero Terminal)
+
+          Run WhyPen locally on `http://127.0.0.1:3876` to auto-connect your installed local AI CLIs (**Claude Code**, **OpenAI Codex**, **Gemini CLI**, **Antigravity**) and sync Markdown handbooks directly to `~/WhyPen-Notebooks` — with **zero Node.js** and **zero terminal commands**.
+
+          ### Downloads
+          - **macOS (Apple Silicon & Intel Universal)**: `WhyPen-Helper-mac-universal.zip` — unzip, right-click `WhyPen-Helper.app` → **Open**.
+          - **Windows (64-bit)**: `WhyPen-Helper-win-x64.exe` — double-click to start silently and open WhyPen in your browser.
+
+          ### SHA-256 Checksums
+          ```
+          EOF
+          cat release-files/SHA256SUMS.txt >> release-notes.md
+          echo '```' >> release-notes.md
+          if gh release view "$REL_TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$REL_TAG" release-files/WhyPen-Helper-win-x64.exe release-files/WhyPen-Helper-mac-universal.zip release-files/SHA256SUMS.txt --clobber --repo "${{ github.repository }}"
+            gh release edit "$REL_TAG" --notes-file release-notes.md --repo "${{ github.repository }}"
+          else
+            gh release create "$REL_TAG" release-files/WhyPen-Helper-win-x64.exe release-files/WhyPen-Helper-mac-universal.zip release-files/SHA256SUMS.txt --title "WhyPen $REL_TAG — Native Local Helper" --notes-file release-notes.md --repo "${{ github.repository }}"
+          fi

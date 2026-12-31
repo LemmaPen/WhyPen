@@ -3181,6 +3181,46 @@ body.sidebar-resizing .sidebar-resizer::after {
   line-height: 1.32;
 }
 
+.advanced-engines-details {
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  background: var(--bg-subtle);
+}
+
+.advanced-engines-details summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.advanced-engines-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.advanced-engines-details summary::before {
+  content: '▸';
+  font-size: 11px;
+  color: var(--ink-muted);
+  transition: transform 0.15s ease;
+}
+
+.advanced-engines-details[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.advanced-provider-grid {
+  margin-top: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .provider-panel {
   padding: 14px;
   border-radius: var(--radius-sm);

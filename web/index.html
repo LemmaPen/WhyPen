@@ -297,11 +297,6 @@
                   <strong data-i18n="provOpenrouterTitle">OpenRouter (1-Click Sign-In)</strong>
                   <span data-i18n="provOpenrouterDesc">Zero copy-paste API keys, supports free &amp; top models</span>
                 </label>
-                <label class="provider-card" id="providerCardBridge">
-                  <input type="radio" name="aiProvider" value="bridge" />
-                  <strong data-i18n="provBridgeTitle">Local Helper / CLI</strong>
-                  <span id="bridgeDetectHint" data-i18n="provBridgeDesc">Use local Claude / Codex / Gemini / agy CLI with zero API keys</span>
-                </label>
                 <label class="provider-card">
                   <input type="radio" name="aiProvider" value="openai" />
                   <strong data-i18n="provOpenaiTitle">OpenAI-Compatible API</strong>
@@ -312,12 +307,22 @@
                   <strong data-i18n="provGeminiTitle">Google Gemini API</strong>
                   <span data-i18n="provGeminiDesc">Direct Gemini 3 / 2.5 Flash &amp; Pro</span>
                 </label>
-                <label class="provider-card">
-                  <input type="radio" name="aiProvider" value="ollama" />
-                  <strong data-i18n="provOllamaTitle">Local Open Models (Ollama)</strong>
-                  <span data-i18n="provOllamaDesc">Run local DeepSeek / Qwen / Llama offline for free</span>
-                </label>
               </div>
+              <details class="advanced-engines-details" id="advancedEnginesDetails">
+                <summary data-i18n="advancedEnginesSummary">Local &amp; Developer Engines (Native Helper · Local CLI · Ollama)</summary>
+                <div class="provider-grid advanced-provider-grid">
+                  <label class="provider-card" id="providerCardBridge">
+                    <input type="radio" name="aiProvider" value="bridge" />
+                    <strong data-i18n="provBridgeTitle">Local Helper / CLI</strong>
+                    <span id="bridgeDetectHint" data-i18n="provBridgeDesc">Zero Node.js native helper for Claude / Codex / Gemini / agy CLI</span>
+                  </label>
+                  <label class="provider-card">
+                    <input type="radio" name="aiProvider" value="ollama" />
+                    <strong data-i18n="provOllamaTitle">Local Open Models (Ollama)</strong>
+                    <span data-i18n="provOllamaDesc">Run local DeepSeek / Qwen / Llama offline for free</span>
+                  </label>
+                </div>
+              </details>
             </div>
 
             <div class="provider-panel" id="panelCredits" style="display:none;">

@@ -1,6 +1,8 @@
 node_modules/
 notebooks/
 tests/.ui-shots/
+native-helper/target/
+dist/
 .wrangler/
 .dev.vars
 .env

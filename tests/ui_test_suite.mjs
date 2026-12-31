@@ -534,17 +534,17 @@ async function main() {
     const wsUpToDateText = await page.textContent('#wsUpdateTitle');
     record(
       'Settings -> Workspace Check for updates verifies current version cleanly',
-      Boolean(wsUpToDateText && wsUpToDateText.includes('0.1.0') && wsUpToDateText.includes('✓')),
+      Boolean(wsUpToDateText && wsUpToDateText.includes('0.2.0') && wsUpToDateText.includes('✓')),
       wsUpToDateText?.trim() || ''
     );
 
-    // Simulate a newly deployed version (0.2.0) and verify 1-click refresh button + bottom-left sidebar update indicator
+    // Simulate a newly deployed version (0.3.0) and verify 1-click refresh button + bottom-left sidebar update indicator
     await page.route(`http://127.0.0.1:${port}/version.json*`, (route) => {
       route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
-          version: '0.2.0',
+          version: '0.3.0',
           notes: 'Faster handbook search',
           downloadUrl: 'https://github.com/LemmaPen/WhyPen/releases',
         }),
@@ -558,7 +558,7 @@ async function main() {
     const sidebarUpdateSub = await page.textContent('#sidebarUpdateSub');
     record(
       'In-app update detects newer version and shows bottom-left sidebar update button',
-      Boolean(wsNewVerTitle?.includes('0.2.0') && wsNewVerBtn?.includes('0.2.0') && sidebarUpdateVisible && sidebarUpdateSub?.includes('0.2.0')),
+      Boolean(wsNewVerTitle?.includes('0.3.0') && wsNewVerBtn?.includes('0.3.0') && sidebarUpdateVisible && sidebarUpdateSub?.includes('0.3.0')),
       `title="${wsNewVerTitle?.trim()}", sidebar="${sidebarUpdateSub?.trim()}"`
     );
     await page.unroute(`http://127.0.0.1:${port}/version.json*`);

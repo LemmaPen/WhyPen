@@ -1,6 +1,6 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "releasedAt": "2026-12-31",
-  "notes": "Initial open-source release with living handbooks, local CLI bridge, shared AI Credits, and in-app update check.",
+  "notes": "Zero-Node native Local Helper for macOS & Windows, layered AI engine settings, and Gemini 3 defaults.",
   "downloadUrl": "https://github.com/LemmaPen/WhyPen/releases"
 }

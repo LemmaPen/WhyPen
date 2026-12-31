@@ -48,7 +48,7 @@ import {
 } from './exporters.js';
 
 const SIDEBAR_HB_LIMIT = 5;
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.2.0';
 const RELEASES_URL = 'https://github.com/LemmaPen/WhyPen/releases';
 
 function loadBoolPref(key, fallback = false) {
@@ -2360,6 +2360,9 @@ function renderBridgeSettingsState() {
       const isMacOs = /Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad/i.test(ua);
       const isWinOs = /Windows/i.test(ua);
       const step1Key = isMacOs ? 'bridgeGuideStep1Mac' : isWinOs ? 'bridgeGuideStep1Win' : 'bridgeGuideStep1';
+      const macBtn = `<a class="preset-chip${isMacOs ? ' preset-chip-accent' : ''}" href="https://github.com/LemmaPen/WhyPen/releases/latest/download/WhyPen-Helper-mac-universal.zip" target="_blank" rel="noopener">${escapeHtml(t('bridgeDownloadMacBtn'))}</a>`;
+      const winBtn = `<a class="preset-chip${isWinOs ? ' preset-chip-accent' : ''}" href="https://github.com/LemmaPen/WhyPen/releases/latest/download/WhyPen-Helper-win-x64.exe" target="_blank" rel="noopener">${escapeHtml(t('bridgeDownloadWinBtn'))}</a>`;
+      const dlButtons = isMacOs ? `${macBtn}${winBtn}` : `${winBtn}${macBtn}`;
       guideBox.style.display = '';
       guideBox.innerHTML = `
         <ol class="bridge-guide-steps">
@@ -2367,9 +2370,9 @@ function renderBridgeSettingsState() {
           <li>${t('bridgeGuideStep2')}</li>
         </ol>
         <div class="bridge-guide-actions">
+          ${dlButtons}
+          <a class="preset-chip" href="http://127.0.0.1:3876/" target="_blank" rel="noopener">${escapeHtml(t('bridgeOpenLocalBtn'))}</a>
           <button type="button" class="preset-chip" data-copy-cmd="npx github:LemmaPen/WhyPen">${iconSvg('copy', 12)}<span>${escapeHtml(t('bridgeCopyNpxBtn'))}</span></button>
-          <a class="preset-chip" href="https://github.com/LemmaPen/WhyPen/archive/refs/heads/main.zip" target="_blank" rel="noopener">${escapeHtml(t('bridgeDownloadHelperBtn'))}</a>
-          <a class="preset-chip preset-chip-accent" href="http://127.0.0.1:3876/" target="_blank" rel="noopener">${escapeHtml(t('bridgeOpenLocalBtn'))}</a>
         </div>
       `;
       guideBox.querySelectorAll('[data-copy-cmd]').forEach((btn) => {
@@ -2810,6 +2813,12 @@ function openSettingsModal(initialTab = 'ai') {
   document.querySelectorAll('input[name="aiProvider"]').forEach((r) => {
     r.checked = r.value === (s.provider || 'demo');
   });
+  const advDetails = $('advancedEnginesDetails');
+  if (advDetails) {
+    advDetails.open = Boolean(
+      state.bridgeInfo?.available || s.provider === 'bridge' || s.provider === 'ollama'
+    );
+  }
   syncProviderPanels(s.provider || 'demo');
   renderCreditsSettingsState();
   renderOpenrouterSettingsState();
